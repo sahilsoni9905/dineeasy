@@ -5,6 +5,7 @@ import { billTotals, clampPercent } from '../lib/cart'
 import { formatMoney, fromMinor, toMinor } from '../lib/money'
 import { itemCount, type Bill, type BoardState, type Order, type OrderLine, type TableOrder } from '../lib/orders'
 import { BillActions } from './BillView'
+import { CustomerVisits } from './CustomerVisits'
 import { Button, Sheet, Stepper, fieldClass } from './ui'
 
 type Can = (permission: string) => boolean
@@ -234,6 +235,7 @@ function BillForm({ table, order, currency, canDiscount, board, current, run, on
         <input type="tel" inputMode="tel" placeholder="+919876543210" value={phone} onChange={(e) => setPhone(e.target.value)} className={fieldClass} />
       </label>
       {badPhone && <p className="mt-1 text-sm text-red-700">Start with + and the country code.</p>}
+      {number !== '' && !badPhone && <CustomerVisits phone={number} discount={percent} onDiscount={canDiscount ? (n) => setDiscount(String(n)) : undefined} />}
       {number !== '' && !badPhone && (
         <label className="mt-2 flex items-center gap-2 text-sm">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="size-5" />

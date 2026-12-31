@@ -1,4 +1,7 @@
-"""Customers and the win-back list. For the owner, and staff given "view_customers"."""
+"""Customers and the win-back list. For the owner, and staff given "view_customers".
+
+The visit count for a number is also shown to whoever makes bills.
+"""
 
 from datetime import date, datetime
 from typing import Annotated
@@ -23,6 +26,7 @@ LIMIT = 5000
 
 Viewer = Annotated[User, Depends(require_permission(Permission.VIEW_CUSTOMERS))]
 Owner = Annotated[User, Depends(require_role(Role.OWNER))]
+Biller = Annotated[User, Depends(require_permission(Permission.MAKE_BILLS))]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
 Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 
@@ -57,6 +61,17 @@ class CustomerList(BaseModel):
     customers: list[CustomerOut]  # longest absent first
 
 
+class NumberIn(BaseModel):
+    phone: str = Field(pattern=r"^\+[1-9]\d{6,14}$")
+
+
+class Visits(BaseModel):
+    name: str
+    visits: int  # finished visits, not counting the one being billed now
+    last_visit_on: date | None
+    days_since: int | None
+
+
 class CustomerPatch(BaseModel):
     name: Name | None = None
     marketing_consent: bool | None = None
@@ -89,6 +104,18 @@ async def list_customers(restaurant: Mine) -> CustomerList:
         settings=Settings(days=restaurant.followup_days, percent=restaurant.offer_percent, message=restaurant.offer_message),
         customers=[customer_out(c, zone, today) for c in found],
     )
+
+
+@router.post("/visits")
+async def visits_of(body: NumberIn, user: Biller) -> Visits:
+    """How often this number has come. A POST, so the number stays out of server logs."""
+    restaurant = await my_restaurant(user)
+    customer = await Customer.find_one(Customer.restaurant_id == restaurant.id, Customer.phone == body.phone)
+    if customer is None:
+        return Visits(name="", visits=0, last_visit_on=None, days_since=None)
+    zone = ZoneInfo(restaurant.timezone)
+    found = customer_out(customer, zone, datetime.now(zone).date())
+    return Visits(name=found.name, visits=found.visits, last_visit_on=found.last_visit_on, days_since=found.days_since)
 
 
 @router.put("/settings", status_code=204)

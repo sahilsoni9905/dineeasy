@@ -42,7 +42,7 @@ def owner(client, shops):
 
 def add(run, shop, days_ago, consent=True, **over):
     return run(Customer(
-        restaurant_id=shop.id, phone=f"+9198000{next(numbers)}", visits=1, marketing_consent=consent,
+        restaurant_id=shop.id, phone=f"+9198000{next(numbers)}", visits=over.pop("visits", 1), marketing_consent=consent,
         last_visit_at=utcnow() - timedelta(days=days_ago), **over,
     ).insert)
 
@@ -109,3 +109,20 @@ def test_only_the_right_people(client, shops, owner, run):
     assert client.post(f"{URL}/{customer.id}/messaged", headers=other).status_code == 404
     assert client.patch(f"{URL}/{customer.id}", json={"name": "x"}, headers=other).status_code == 404
     assert client.delete(f"{URL}/{customer.id}", headers=other).status_code == 404
+
+
+def test_whoever_bills_is_told_how_often_a_number_has_come(client, shops, owner, run):
+    customer = add(run, shops["c1"], days_ago=3, visits=4, name="Asha")
+    url = f"{URL}/visits"
+    body = {"phone": customer.phone}
+    assert client.post(url, json=body, headers=owner).json() == {
+        "name": "Asha", "visits": 4, "days_since": 3, "last_visit_on": client.post(url, json=body, headers=owner).json()["last_visit_on"],
+    }
+    assert client.post(url, json={"phone": "+919999999999"}, headers=owner).json()["visits"] == 0
+    assert client.post(url, json={"phone": "98765"}, headers=owner).status_code == 422
+    # Another restaurant knows nothing about this number.
+    other = sign_in(client, "owner-c2")
+    assert client.post(url, json=body, headers=other).json()["visits"] == 0
+    assert client.post(url, json=body).status_code == 401
+    for name in ["cust-waiter", "cust-manager"]:  # neither makes bills
+        assert client.post(url, json=body, headers=sign_in(client, name)).status_code == 403

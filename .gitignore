@@ -6,3 +6,6 @@ node_modules/
 dist/
 *.log
 uploads/
+
+# tutorial videos are uploaded to YouTube, not committed
+help-videos/*.mp4

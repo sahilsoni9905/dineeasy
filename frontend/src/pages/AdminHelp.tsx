@@ -46,8 +46,14 @@ export default function AdminHelp() {
       <Card className="mt-4 p-4">
         <form onSubmit={save} className="space-y-3">
           <label className="block text-sm font-semibold">Title
-            <input required minLength={2} maxLength={100} list="help-topics" value={form.title} onChange={set('title')} placeholder="Pick one or type your own" className={fieldClass} />
-            <datalist id="help-topics">{topics.map((t) => <option key={t} value={t} />)}</datalist>
+            <input required minLength={2} maxLength={100} value={form.title} onChange={set('title')} placeholder="Type your own title, any language" className={fieldClass} />
+          </label>
+          <label className="block text-sm text-muted">Or start from a ready title
+            {/* Stays on "Choose": it only fills the title box, which can then be changed. */}
+            <select value="" onChange={set('title')} className={fieldClass}>
+              <option value="">Choose…</option>
+              {topics.map((t) => <option key={t}>{t}</option>)}
+            </select>
           </label>
           <label className="block text-sm font-semibold">Video link
             <input required type="url" maxLength={500} value={form.url} onChange={set('url')} placeholder="https://youtu.be/…" className={fieldClass} />

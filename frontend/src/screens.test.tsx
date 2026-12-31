@@ -27,7 +27,7 @@ import { Announcements } from './components/Announcements'
 import AdminNotices from './pages/AdminNotices'
 import { merge } from './lib/chat'
 import { billsCsv, csvCell, range } from './lib/reports'
-import { fillMessage } from './lib/customers'
+import { fillMessage, ordinal } from './lib/customers'
 import { addMonths } from './lib/payroll'
 import { jobs, toggle } from './lib/staff'
 import { TableSetup } from './components/TableSetup'
@@ -157,6 +157,10 @@ describe('money and cart', () => {
 })
 
 describe('bill', () => {
+  it('counts visits in words', () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 111].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '111th'])
+  })
+
   it('takes the discount off before adding GST', () => {
     const totals = billTotals([{ id: 'a', name: 'A', price: 10000, qty: 2 }], 10, [{ id: 'g', name: 'GST', percent: 5 }])
     expect(totals).toMatchObject({ subtotal: 20000, discount: 2000, total: 18900 })
@@ -192,6 +196,23 @@ describe('orders and billing', () => {
     expect(shop.sent[2].body).toEqual({ revision: 3, discount_percent: 0, charges: [{ name: 'GST', percent: 5 }], customer_phone: '+919876543210', marketing_consent: false })
     expect(shop.sent[3].body).toEqual({ revision: 3, paid: true })
     expect(await screen.findByRole('button', { name: /^Table 1\s*Free/ })).toBeTruthy()
+  })
+
+  it('says how often a number has come and offers a quick discount', async () => {
+    const shop = signedInAs(person({}))
+    const answer = fetch
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) =>
+      url === '/api/customers/visits'
+        ? Response.json({ name: '', visits: 4, last_visit_on: '2026-01-01', days_since: 12 })
+        : answer(url, init)))
+    appAt('/panel')
+    await openTable()
+    type('Customer WhatsApp number (optional)', '+919876543210')
+    expect(await screen.findByText(/here for the 5th time/, {}, { timeout: 2000 })).toBeTruthy()
+    expect(screen.getByText('Last visit: 12 days ago')).toBeTruthy()
+    click('10%')
+    expect((screen.getByLabelText('Discount %') as HTMLInputElement).value).toBe('10')
+    expect(shop.sent).toEqual([])
   })
 
   it('offers print, PDF and WhatsApp once the bill is made', async () => {
