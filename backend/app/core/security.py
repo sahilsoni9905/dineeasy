@@ -25,9 +25,11 @@ def verify_password(password_hash: str, password: str) -> bool:
 
 
 def new_temporary_password() -> str:
-    """Easy to read out or type: no 0/O or 1/l/I."""
-    alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
-    return "".join(secrets.choice(alphabet) for _ in range(10))
+    """Easy to read out and type. It must be replaced at first sign-in.
+
+    The digits are random so that one restaurant's password never opens another's account.
+    """
+    return f"temp{secrets.randbelow(10_000):04d}"
 
 
 def new_refresh_token() -> str:
