@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import './home.css'
 
 const EMAIL = 'sonisahil9905@gmail.com'
+const whatsapp = `https://wa.me/919304735742?text=${encodeURIComponent('Hello, I want to try DineEasy free for 45 days.')}`
 const trial = `mailto:${EMAIL}?subject=${encodeURIComponent('DineEasy: 45 days free trial')}&body=${encodeURIComponent('Hello,\n\nI want to try DineEasy free for 45 days.\n\nRestaurant name:\nCity:\nPhone / WhatsApp:\n')}`
 
 const benefits = [
@@ -193,7 +194,10 @@ export default function Home() {
             <div className="glow -top-10 -right-10 size-60 bg-amber-300/40" />
             <h2 className="relative font-display text-3xl font-semibold sm:text-5xl">Try it free for 45 days</h2>
             <p className="relative mx-auto mt-3 max-w-md text-orange-50">Not a single rupee. Write to us and we will set up your restaurant with you.</p>
-            <a href={trial} className="relative mt-7 inline-flex min-h-13 items-center gap-2 rounded-2xl bg-white px-7 font-bold text-brand-800 shadow-xl transition-transform hover:scale-105">
+            <a href={whatsapp} target="_blank" rel="noreferrer" className="relative mt-7 mr-0 flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-7 font-bold text-white shadow-xl transition-transform hover:scale-105 sm:mr-3 sm:inline-flex">
+              <MessageCircle className="size-5" /> WhatsApp us
+            </a>
+            <a href={trial} className="relative mt-3 sm:mt-7 inline-flex min-h-13 items-center gap-2 rounded-2xl bg-white px-7 font-bold text-brand-800 shadow-xl transition-transform hover:scale-105">
               <Mail className="size-5" /> Email us to start
             </a>
             <p className="relative mt-4 text-sm">Contact: <a href={`mailto:${EMAIL}`} className="inline-block min-h-6 font-bold break-all underline">{EMAIL}</a></p>
@@ -201,7 +205,11 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 px-4 py-6 text-center text-sm text-orange-100/60">DineEasy · QR ordering and billing for restaurants</footer>
+      <a href={whatsapp} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex min-h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 font-bold text-white shadow-2xl transition-transform hover:scale-105">
+        <MessageCircle className="size-7" /><span className="hidden sm:inline">WhatsApp</span>
+      </a>
+
+      <footer className="border-t border-white/10 px-4 pb-24 pt-6 text-center text-sm text-orange-100/60">DineEasy · QR ordering and billing for restaurants</footer>
     </div>
   )
 }

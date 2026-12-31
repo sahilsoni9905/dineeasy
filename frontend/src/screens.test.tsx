@@ -885,6 +885,7 @@ describe('home page', () => {
     render(<MemoryRouter><Home /></MemoryRouter>)
     expect(screen.getByRole('link', { name: 'Start free for 45 days' }).getAttribute('href')).toContain('mailto:sonisahil9905@gmail.com')
     expect(screen.getByRole('link', { name: /Sign in/ }).getAttribute('href')).toBe('/login')
+    expect(screen.getByRole('link', { name: 'Chat on WhatsApp' }).getAttribute('href')).toContain('https://wa.me/919304735742?text=')
     expect(screen.queryByRole('link', { name: /admin/i })).toBeNull()
   })
 })
