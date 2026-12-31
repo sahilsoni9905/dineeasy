@@ -95,7 +95,7 @@ export default function Home() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pt-12 pb-20 lg:grid-cols-2 lg:pt-20">
             <div className="text-center lg:text-left">
               <p className="glass inline-block rounded-full px-4 py-1.5 text-sm font-semibold text-amber-200">🎉 45 days free. Not a single rupee.</p>
-              <h1 className="mt-5 font-display text-4xl leading-tight font-semibold sm:text-5xl xl:text-6xl">Your tables take<br /><span className="grad">orders themselves.</span></h1>
+              <h1 className="mt-5 font-display text-4xl leading-tight font-semibold sm:text-5xl">Your tables take<br /><span className="grad">orders themselves.</span></h1>
               <p className="mx-auto mt-5 max-w-lg text-lg text-orange-100/80 lg:mx-0">Customers scan a QR and order in seconds. You see it at once. Billing, staff and repeat customers, all in one place.</p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
                 <Primary href={trial}>Start free for 45 days</Primary>
