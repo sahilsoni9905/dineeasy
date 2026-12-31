@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+
+  --color-brand-50: #fff6ed;
+  --color-brand-100: #ffead5;
+  --color-brand-200: #fed0aa;
+  --color-brand-500: #f97316;
+  --color-brand-600: #ea580c;
+  --color-brand-700: #c2410c;
+  --color-brand-800: #9a3412;
+
+  --color-ink: #1c1917;
+  --color-muted: #6b635d;
+  --color-line: #ece7e1;
+  --color-canvas: #faf8f5;
+
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.05), 0 4px 16px rgb(28 25 23 / 0.05);
+}
+
+body {
+  @apply bg-canvas text-ink font-sans antialiased;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+input,
+textarea {
+  /* 16px stops iPhone from zooming in when a field is tapped */
+  font-size: 16px;
+}
+
+/* The QR sheet exists only for the printer. */
+.print-sheet,
+.print-receipt {
+  display: none;
+}
+
+@media print {
+  #root {
+    display: none;
+  }
+
+  body {
+    background: white;
+  }
+
+  .print-sheet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+  }
+
+  .print-card {
+    break-inside: avoid;
+    border: 1px dashed #999;
+    border-radius: 6mm;
+    padding: 6mm;
+    text-align: center;
+  }
+
+  .print-card img {
+    width: 60mm;
+    margin: 3mm auto;
+  }
+
+  /* Narrow enough for an 80 mm receipt printer, centred on normal paper. */
+  .print-receipt {
+    display: block;
+    max-width: 72mm;
+    margin: 0 auto;
+    color: black;
+    font-size: 12px;
+  }
+}
