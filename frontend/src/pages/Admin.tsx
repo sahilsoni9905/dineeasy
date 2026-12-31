@@ -1,4 +1,4 @@
-import { Activity, BarChart3, Megaphone, MessagesSquare, Plus, Search, Store } from 'lucide-react'
+import { Activity, BarChart3, Camera, CircleHelp, Megaphone, MessagesSquare, Plus, Search, Store } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { RestaurantForm } from '../components/RestaurantForm'
 import { Shell } from '../components/Shell'
@@ -9,6 +9,8 @@ import { daysLeft, endingSoon, type Credentials, type Shop } from '../lib/admin'
 import { api } from '../lib/api'
 import { useConversations } from '../lib/chat'
 import AdminChats from './AdminChats'
+import AdminHelp from './AdminHelp'
+import AdminMenus, { useMenuRequests } from './AdminMenus'
 import AdminNotices from './AdminNotices'
 import UsageSection from './UsageSection'
 
@@ -16,8 +18,10 @@ const nav = [
   { id: 'overview', label: 'Overview', icon: BarChart3 },
   { id: 'usage', label: 'Usage', icon: Activity },
   { id: 'shops', label: 'Restaurants', icon: Store },
+  { id: 'menus', label: 'Menus', icon: Camera },
   { id: 'chats', label: 'Chats', icon: MessagesSquare },
   { id: 'notices', label: 'Notices', icon: Megaphone },
+  { id: 'help', label: 'Help videos', icon: CircleHelp },
 ]
 
 export default function Admin() {
@@ -30,6 +34,7 @@ export default function Admin() {
   const [issued, setIssued] = useState<Issued | null>(null)
 
   const chats = useConversations()
+  const menus = useMenuRequests()
 
   useEffect(() => {
     document.title = chats.unread ? `(${chats.unread}) New message` : 'Super Admin'
@@ -47,7 +52,7 @@ export default function Admin() {
     load()
   }, [load])
 
-  const ownPage = section === 'usage' || section === 'chats' || section === 'notices' // these draw their own page
+  const ownPage = section === 'usage' || section === 'chats' || section === 'notices' || section === 'menus' || section === 'help' // these draw their own page
   const all = shops ?? []
   const attention = all.filter((s) => s.state !== 'active' || endingSoon(s))
   const text = query.trim().toLowerCase()
@@ -60,10 +65,12 @@ export default function Admin() {
   ]
 
   return (
-    <Shell title="Super Admin" subtitle="All restaurants" nav={nav.map((n) => (n.id === 'chats' ? { ...n, badge: chats.unread } : n))} active={section} onSelect={setSection}>
+    <Shell title="Super Admin" subtitle="All restaurants" nav={nav.map((n) => (n.id === 'chats' ? { ...n, badge: chats.unread } : n.id === 'menus' ? { ...n, badge: menus.waiting } : n))} active={section} onSelect={setSection}>
       {section === 'usage' && <UsageSection />}
       {section === 'chats' && <AdminChats chats={chats} />}
       {section === 'notices' && <AdminNotices shops={all} />}
+      {section === 'menus' && <AdminMenus requests={menus} shops={all} />}
+      {section === 'help' && <AdminHelp />}
       <div className={ownPage ? 'hidden' : 'flex items-center justify-between gap-3'}>
         <h1 className="text-2xl font-bold">{section === 'overview' ? 'Overview' : 'Restaurants'}</h1>
         <Button onClick={() => setAdding(true)}><Plus className="size-4" /> Add restaurant</Button>

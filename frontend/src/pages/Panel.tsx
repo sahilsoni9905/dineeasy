@@ -1,9 +1,10 @@
-import { Bell, Headset, LayoutGrid, Star, TrendingUp, Wallet, Store, UserCog, UsersRound, UtensilsCrossed } from 'lucide-react'
+import { Bell, CircleHelp, Headset, LayoutGrid, Star, TrendingUp, Wallet, Store, UserCog, UsersRound, UtensilsCrossed } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Announcements } from '../components/Announcements'
 import { ChatThread } from '../components/ChatThread'
 import { FeedbackList } from '../components/FeedbackList'
 import { PlanWarning } from '../components/PlanWarning'
+import { MenuPhotos } from '../components/MenuPhotos'
 import { TableSetup } from '../components/TableSetup'
 import { TableSheet } from '../components/TableSheet'
 import { Shell } from '../components/Shell'
@@ -11,9 +12,11 @@ import { Button } from '../components/ui'
 import { api } from '../lib/api'
 import { useUnread } from '../lib/chat'
 import { useAuth } from '../lib/auth'
+import { subscribe } from '../lib/live'
 import { summary, useBoard, type BoardState } from '../lib/orders'
 import BillsSection from './BillsSection'
 import CustomersSection from './CustomersSection'
+import HelpSection from './HelpSection'
 import MenuSection from './MenuSection'
 import ProfileSection from './ProfileSection'
 import ReportsSection from './ReportsSection'
@@ -30,6 +33,7 @@ const nav = [
   { id: 'reports', label: 'Reports', icon: TrendingUp, permission: 'view_reports' },
   { id: 'feedback', label: 'Feedback', icon: Star, permission: 'view_feedback' },
   { id: 'support', label: 'Support', icon: Headset, permission: null }, // owner only
+  { id: 'help', label: 'Help', icon: CircleHelp, permission: null, everyone: true },
   { id: 'profile', label: 'Profile', icon: Store, permission: null }, // owner only
 ]
 
@@ -37,7 +41,7 @@ export default function Panel() {
   const { user, reload } = useAuth()
   const can = (permission: string) => user?.role === 'owner' || !!user?.permissions.includes(permission)
   // The owner sees every section; staff only the ones they were given.
-  const allowed = nav.filter((n) => user?.role === 'owner' || (n.permission && user?.permissions.includes(n.permission)))
+  const allowed = nav.filter((n) => user?.role === 'owner' || n.everyone || (n.permission && user?.permissions.includes(n.permission)))
   const [chosen, setSection] = useState('tables')
   const section = allowed.some((n) => n.id === chosen) ? chosen : allowed[0]?.id
   const name = user?.restaurant_name ?? 'Your restaurant'
@@ -49,6 +53,9 @@ export default function Panel() {
   const fresh = board.board?.tables.filter((t) => t.order?.unseen) ?? []
 
   const unread = useUnread(user?.role === 'owner')
+  // Reload the menu when Super Admin has typed it in.
+  const [menuVersion, setMenuVersion] = useState(0)
+  useEffect(() => subscribe((message) => message === 'menu' && setMenuVersion((v) => v + 1)), [])
   const items = allowed.map((n) => (n.id === 'support' ? { ...n, badge: unread.count } : n))
 
   // Opening a table marks its new order as seen.
@@ -76,7 +83,13 @@ export default function Panel() {
 
       {!section && <p className="text-muted">You do not have access to any section yet. Ask the owner.</p>}
       {section === 'tables' && <TablesSection board={board} name={name} can={can} onOpen={setOpenId} />}
-      {section === 'menu' && <MenuSection />}
+      {section === 'menu' && (
+        <>
+          <MenuPhotos />
+          <MenuSection key={menuVersion} />
+        </>
+      )}
+      {section === 'help' && <HelpSection />}
       {section === 'staff' && <StaffSection restaurantName={name} />}
       {section === 'reports' && <ReportsSection />}
       {section === 'salary' && <SalarySection restaurantName={name} />}

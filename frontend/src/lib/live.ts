@@ -2,7 +2,7 @@
 import { getAccessToken, refresh } from './api'
 
 /** "ready" once connected, "closed" when it drops, otherwise what changed. */
-export type LiveMessage = 'ready' | 'closed' | 'changed' | 'chat' | 'announce'
+export type LiveMessage = 'ready' | 'closed' | 'changed' | 'chat' | 'announce' | 'menu'
 type Listener = (message: LiveMessage) => void
 
 const listeners = new Set<Listener>()

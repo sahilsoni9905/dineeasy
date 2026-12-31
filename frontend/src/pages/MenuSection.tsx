@@ -12,7 +12,13 @@ type Open =
   | { kind: 'delete-item'; item: Item }
   | { kind: 'delete-category'; category: Category }
 
-export default function MenuSection() {
+/** With `restaurantId`, Super Admin is editing that restaurant's menu. */
+export default function MenuSection({ restaurantId }: { restaurantId?: string }) {
+  const call = useCallback(
+    <T,>(path: string, method?: string, body?: unknown) =>
+      api<T>(path, method, body, restaurantId ? { 'X-Restaurant-Id': restaurantId } : undefined),
+    [restaurantId],
+  )
   const [menu, setMenu] = useState<Menu>()
   const [error, setError] = useState('')
   const [open, setOpen] = useState<Open | null>(null)
@@ -20,11 +26,11 @@ export default function MenuSection() {
 
   const load = useCallback(async () => {
     try {
-      setMenu(await api<Menu>('/menu'))
+      setMenu(await call<Menu>('/menu'))
     } catch (e) {
       setError((e as Error).message)
     }
-  }, [])
+  }, [call])
   useEffect(() => {
     load()
   }, [load])
@@ -42,18 +48,18 @@ export default function MenuSection() {
 
   async function saveItem(values: ItemValues, photo: PhotoChange, existing?: Item) {
     const item = existing
-      ? await api<Item>(`/menu/items/${existing.id}`, 'PATCH', values)
-      : await api<Item>('/menu/items', 'POST', values)
+      ? await call<Item>(`/menu/items/${existing.id}`, 'PATCH', values)
+      : await call<Item>('/menu/items', 'POST', values)
     setOpen(null)
     setQuery('')
     // The dish is saved by now, so a photo problem is reported separately.
     await run(async () => {
       try {
-        if (photo === 'remove') await api(`/menu/items/${item.id}/photo`, 'DELETE')
+        if (photo === 'remove') await call(`/menu/items/${item.id}/photo`, 'DELETE')
         else if (photo) {
           const body = new FormData()
           body.append('file', photo)
-          await api(`/menu/items/${item.id}/photo`, 'POST', body)
+          await call(`/menu/items/${item.id}/photo`, 'POST', body)
         }
       } catch (e) {
         throw new Error(`The dish was saved, but not its photo. ${(e as Error).message}`)
@@ -102,7 +108,7 @@ export default function MenuSection() {
               <h2 className="mr-auto min-w-0 text-lg font-bold break-words">{category.name}</h2>
               {!text && (
                 <>
-                  <Move name={category.name} index={index} count={categories.length} onMove={(step) => run(() => api('/menu/categories/order', 'PUT', { ids: moved(categories, index, step) }))} />
+                  <Move name={category.name} index={index} count={categories.length} onMove={(step) => run(() => call('/menu/categories/order', 'PUT', { ids: moved(categories, index, step) }))} />
                   <IconButton label={`Rename ${category.name}`} onClick={() => setOpen({ kind: 'category', category })}><Pencil className="size-4" /></IconButton>
                   <IconButton label={`Delete ${category.name}`} onClick={() => setOpen({ kind: 'delete-category', category })}><Trash2 className="size-4" /></IconButton>
                 </>
@@ -127,10 +133,10 @@ export default function MenuSection() {
                   </div>
                   <div className="mt-2 flex items-center gap-1">
                     <label className="mr-auto flex min-h-11 items-center gap-2 text-sm font-semibold">
-                      <input type="checkbox" checked={item.sold_out} onChange={() => run(() => api(`/menu/items/${item.id}`, 'PATCH', { sold_out: !item.sold_out }))} className="size-5 accent-brand-700" />
+                      <input type="checkbox" checked={item.sold_out} onChange={() => run(() => call(`/menu/items/${item.id}`, 'PATCH', { sold_out: !item.sold_out }))} className="size-5 accent-brand-700" />
                       Sold out
                     </label>
-                    {!text && <Move name={item.name} index={i} count={category.items.length} onMove={(step) => run(() => api(`/menu/categories/${category.id}/order`, 'PUT', { ids: moved(category.items, i, step) }))} />}
+                    {!text && <Move name={item.name} index={i} count={category.items.length} onMove={(step) => run(() => call(`/menu/categories/${category.id}/order`, 'PUT', { ids: moved(category.items, i, step) }))} />}
                     <IconButton label={`Edit ${item.name}`} onClick={() => setOpen({ kind: 'item', categoryId: category.id, item })}><Pencil className="size-4" /></IconButton>
                     <IconButton label={`Delete ${item.name}`} onClick={() => setOpen({ kind: 'delete-item', item })}><Trash2 className="size-4" /></IconButton>
                   </div>
@@ -160,20 +166,20 @@ export default function MenuSection() {
             onSave={(name) => {
               const category = open.category
               setOpen(null)
-              run(() => api(category ? `/menu/categories/${category.id}` : '/menu/categories', category ? 'PATCH' : 'POST', { name }))
+              run(() => call(category ? `/menu/categories/${category.id}` : '/menu/categories', category ? 'PATCH' : 'POST', { name }))
             }}
           />
         </Sheet>
       )}
       {open?.kind === 'delete-item' && (
         <Confirm title="Delete dish" message={`Delete "${open.item.name}"? To hide it for a while, mark it sold out instead.`} onClose={() => setOpen(null)}
-          onConfirm={() => { const id = open.item.id; setOpen(null); run(() => api(`/menu/items/${id}`, 'DELETE')) }} />
+          onConfirm={() => { const id = open.item.id; setOpen(null); run(() => call(`/menu/items/${id}`, 'DELETE')) }} />
       )}
       {open?.kind === 'delete-category' && (
         <Confirm title="Delete category"
           message={`Delete "${open.category.name}" and the ${open.category.items.length} ${open.category.items.length === 1 ? 'dish' : 'dishes'} in it? This cannot be undone.`}
           onClose={() => setOpen(null)}
-          onConfirm={() => { const id = open.category.id; setOpen(null); run(() => api(`/menu/categories/${id}`, 'DELETE')) }} />
+          onConfirm={() => { const id = open.category.id; setOpen(null); run(() => call(`/menu/categories/${id}`, 'DELETE')) }} />
       )}
     </div>
   )

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from beanie import PydanticObjectId
 from pymongo import ASCENDING, DESCENDING, IndexModel
 
@@ -63,3 +65,28 @@ class Announcement(TimestampedDocument):
     class Settings:
         name = "announcements"
         indexes = [IndexModel([("active", ASCENDING), ("_id", DESCENDING)])]
+
+
+class HelpVideo(TimestampedDocument):
+    """A how-to video, added by Super Admin and shown to every restaurant."""
+
+    title: str
+    description: str = ""
+    url: str
+
+    class Settings:
+        name = "help_videos"
+        indexes = [IndexModel([("title", ASCENDING)])]
+
+
+class MenuRequest(TenantDocument):
+    """Photos of a printed menu, for Super Admin to type in."""
+
+    photos: list[str] = []
+    note: str = ""
+    status: str = "draft"  # draft, sent, done
+    sent_at: datetime | None = None
+
+    class Settings:
+        name = "menu_requests"
+        indexes = [IndexModel([("restaurant_id", ASCENDING), ("_id", DESCENDING)])]

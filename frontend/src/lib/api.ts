@@ -27,8 +27,8 @@ export const setAccessToken = (token: string | null) => {
 
 export const getAccessToken = () => accessToken
 
-async function send(path: string, method: string, body?: unknown): Promise<Response> {
-  const headers: Record<string, string> = {}
+async function send(path: string, method: string, body?: unknown, extra?: Record<string, string>): Promise<Response> {
+  const headers: Record<string, string> = { ...extra }
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
   // Photos are sent as FormData; the browser sets its own content type for those.
   const isForm = body instanceof FormData
@@ -49,11 +49,11 @@ export async function refresh(): Promise<User | null> {
   return data.user
 }
 
-export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  let response = await send(path, method, body)
+export async function api<T>(path: string, method = 'GET', body?: unknown, extra?: Record<string, string>): Promise<T> {
+  let response = await send(path, method, body, extra)
   // The access token lasts 15 minutes; renew it once and try again.
   if (response.status === 401 && path !== '/auth/login' && (await refresh())) {
-    response = await send(path, method, body)
+    response = await send(path, method, body, extra)
   }
   if (!response.ok) {
     const data = await response.json().catch(() => null)

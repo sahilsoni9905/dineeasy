@@ -10,7 +10,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 URL_PREFIX = "/api/uploads"
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PIXELS = 40_000_000
-MAX_SIDE = {"logo": 512, "cover": 1600, "gallery": 1200, "dish": 800, "chat": 1600}
+MAX_SIDE = {"logo": 512, "cover": 1600, "gallery": 1200, "dish": 800, "chat": 1600, "menu": 2400}
 
 
 class BadImage(ValueError):

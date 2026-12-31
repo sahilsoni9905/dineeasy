@@ -3,25 +3,36 @@
 from typing import Annotated
 
 from beanie import PydanticObjectId
-from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, StringConstraints
 
-from app.api.deps import require_permission
+from app.api.deps import current_user, has_permission
 from app.api.restaurant import my_restaurant
 from app.models.base import utcnow
 from app.models.menu import ItemOption, MenuCategory, MenuItem
 from app.models.restaurant import Restaurant
-from app.models.user import Permission, User
+from app.models.user import Permission, Role, User
 from app.services.images import MAX_BYTES, BadImage, delete_image, save_image
 
 CATEGORY_LIMIT = 50
 ITEM_LIMIT = 500
 MAX_PRICE = 1_000_000_000
 
-Editor = Annotated[User, Depends(require_permission(Permission.EDIT_MENU))]
 
 
-async def editable_restaurant(user: Editor) -> Restaurant:
+async def editable_restaurant(
+    user: Annotated[User, Depends(current_user)],
+    x_restaurant_id: Annotated[str | None, Header()] = None,
+) -> Restaurant:
+    # Only Super Admin can name a restaurant. For everyone else the header is ignored.
+    if user.role == Role.SUPER_ADMIN:
+        valid = x_restaurant_id and PydanticObjectId.is_valid(x_restaurant_id)
+        restaurant = await Restaurant.get(PydanticObjectId(x_restaurant_id)) if valid else None
+        if restaurant is None:
+            raise HTTPException(404, "Restaurant not found")
+        return restaurant
+    if not has_permission(user, Permission.EDIT_MENU):
+        raise HTTPException(403, "You do not have permission for this")
     return await my_restaurant(user)
 
 

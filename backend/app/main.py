@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api import admin, announcements, auth, chat, customers, reports, usage, feedback, health, live, menu, orders, payroll, public, restaurant, staff, tables
+from app.api import admin, announcements, help, menu_requests, auth, chat, customers, reports, usage, feedback, health, live, menu, orders, payroll, public, restaurant, staff, tables
 from app.core.config import Settings, get_settings
 from app.core.db import connect
 from app.core.throttle import LoginThrottle
@@ -49,6 +49,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(usage.router, prefix="/api")
     app.include_router(chat.router, prefix="/api")
     app.include_router(announcements.router, prefix="/api")
+    app.include_router(help.router, prefix="/api")
+    app.include_router(menu_requests.router, prefix="/api")
     app.include_router(live.router, prefix="/api")
     app.include_router(public.router, prefix="/api")
     settings.upload_dir.mkdir(parents=True, exist_ok=True)

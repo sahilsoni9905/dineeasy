@@ -19,6 +19,9 @@ import ReportsSection from './pages/ReportsSection'
 import UsageSection from './pages/UsageSection'
 import { ChatThread } from './components/ChatThread'
 import { PlanWarning } from './components/PlanWarning'
+import { MenuPhotos } from './components/MenuPhotos'
+import HelpSection from './pages/HelpSection'
+import AdminMenus from './pages/AdminMenus'
 import { Announcements } from './components/Announcements'
 import AdminNotices from './pages/AdminNotices'
 import { merge } from './lib/chat'
@@ -824,5 +827,54 @@ describe('plan warning', () => {
     render(<PlanWarning onContact={() => {}} />)
     await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('help and menu photos', () => {
+  it('lists videos and searches them', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json([
+      { id: '1', title: 'How to add QR', description: '', url: 'https://youtu.be/a' },
+      { id: '2', title: 'How to pay salary', description: '', url: 'https://youtu.be/b' },
+    ])))
+    render(<HelpSection />)
+    expect((await screen.findByRole('link', { name: /add QR/ })).getAttribute('href')).toBe('https://youtu.be/a')
+    fireEvent.change(screen.getByLabelText('Search help'), { target: { value: 'salary' } })
+    expect(screen.queryByRole('link', { name: /add QR/ })).toBeNull()
+  })
+
+  it('uploads each photo, then sends them', async () => {
+    const posted: string[] = []
+    let photos: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      if (init.method === 'GET') return Response.json(null)
+      posted.push(url)
+      if (url.endsWith('/photos')) photos = [...photos, `/p${photos.length}.webp`]
+      return Response.json({ id: 'r', status: url.endsWith('/send') ? 'sent' : 'draft', photos, note: '', sent_at: null })
+    }))
+    render(<MenuPhotos />)
+    click('Send menu photos')
+    const file = new File(['x'], 'a.jpg', { type: 'image/jpeg' })
+    fireEvent.change(screen.getByLabelText('From gallery'), { target: { files: [file, file] } })
+    await screen.findByAltText('Menu page 2')
+    click('Send to us')
+    await screen.findByText('We are adding your menu')
+    expect(posted).toEqual(['/api/menu-request/photos', '/api/menu-request/photos', '/api/menu-request/send'])
+  })
+
+  it('lets Super Admin edit the menu of the restaurant that sent it', async () => {
+    const seen: (string | undefined)[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      if (url === '/api/menu') seen.push((init.headers as Record<string, string>)['X-Restaurant-Id'])
+      return Response.json({ currency: 'INR', categories: [] })
+    }))
+    const request = { id: 'r', restaurant_id: 'shop9', restaurant_name: 'Alpha', status: 'sent' as const, photos: ['/p.webp'], note: 'Half too', sent_at: null }
+    const done = vi.fn(async () => {})
+    render(<AdminMenus requests={{ list: [request], error: '', waiting: 1, done }} shops={[]} />)
+    click('Open menu request from Alpha')
+    await screen.findByText(/Start with a category/)
+    expect(seen).toEqual(['shop9'])
+    expect(screen.getByAltText('Menu page 1')).toBeTruthy()
+    click('Menu added, tell the restaurant')
+    expect(done).toHaveBeenCalledWith('r')
   })
 })

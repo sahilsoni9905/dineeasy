@@ -27,5 +27,8 @@ All addresses start with `/api`. Phases 1 to 5 and 7 to 13 (health, sign-in, Sup
 | notices | `GET /announcements`, `POST /announcements/{id}/close` | owner, staff |
 | notices | `GET, POST /admin/announcements`, `PATCH, DELETE /admin/announcements/{id}` | Super Admin |
 | plan | `GET /restaurant/plan` | owner |
+| help | `GET /help`; `GET, POST /admin/help`, `PUT, DELETE /admin/help/{id}` | owner and staff; Super Admin |
+| menu photos | `GET /menu-request`, `POST /menu-request/photos`, `/photos/remove`, `/send` | `edit_menu` |
+| menu photos | `GET /admin/menu-requests`, `POST /admin/menu-requests/{id}/done`; `/menu` with `X-Restaurant-Id` | Super Admin |
 | 9 | `GET /feedback`, `GET /admin/restaurants/{id}/feedback` | `view_feedback`; Super Admin |
 | 14 | `GET /admin/overview`, `GET /admin/restaurants/{id}/view` | Super Admin |

@@ -317,3 +317,17 @@ A phase is finished only after its tests pass and the screens are checked on pho
   It updates when Super Admin changes the date. Staff don't see it.
 - The end date is set when adding a restaurant, or later under Manage.
 - Tests: 116 backend, 50 website, plus a browser run.
+
+## Put online (2026-12-31)
+
+- Live at https://dineeasy.srv1719281.hstgr.cloud with HTTPS and daily backups. See docs/DEPLOY.md.
+- Checked on the live site: sign-in, live updates, photo upload, QR order reaching the panel.
+- Still open from phase 15: a real-phone test, an own domain, off-server backups, error alerts.
+
+## Help videos and menu photos (added on request, 2026-12-31)
+
+- Super Admin: Help videos (title, link, description). Owners and staff see them under Help.
+- Owner: Menu > Send menu photos (camera or gallery, up to 20, optional note).
+- Super Admin: Menus. Photos beside the menu editor, then "Menu added" tells the restaurant.
+  Super Admin can also edit any restaurant's menu.
+- Tests: 119 backend, 53 website, plus a browser run. Not yet on the live site.
