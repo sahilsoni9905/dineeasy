@@ -1,6 +1,6 @@
 # Live server
 
-- Address: https://dineeasy.srv1719281.hstgr.cloud
+- Address: https://dineeasy.xyz (www and the old hstgr address redirect to it; DNS at GoDaddy)
 - Code: `/var/www/dineeasy` (clone of the GitHub repo)
 - Backend: systemd service `dineeasy`, port 8010, one worker only (live updates are kept in memory)
 - Database: Docker container `dineeasy-mongo`, 127.0.0.1:27018

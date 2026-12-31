@@ -331,3 +331,12 @@ A phase is finished only after its tests pass and the screens are checked on pho
 - Super Admin: Menus. Photos beside the menu editor, then "Menu added" tells the restaurant.
   Super Admin can also edit any restaurant's menu.
 - Tests: 119 backend, 53 website, plus a browser run. Live since 2026-12-31.
+
+## Own domain (2026-12-31)
+
+- Site moved to https://dineeasy.xyz with HTTPS. Old addresses redirect.
+
+## Home page (2026-12-31)
+
+- New public page at `/`: offer, features, app screenshots (made-up data in frontend/public/shots), contact email.
+- 54 website tests pass; checked at desktop, 360px and 320px.

@@ -22,6 +22,7 @@ import { PlanWarning } from './components/PlanWarning'
 import { MenuPhotos } from './components/MenuPhotos'
 import HelpSection from './pages/HelpSection'
 import AdminMenus from './pages/AdminMenus'
+import Home from './pages/Home'
 import { Announcements } from './components/Announcements'
 import AdminNotices from './pages/AdminNotices'
 import { merge } from './lib/chat'
@@ -876,5 +877,14 @@ describe('help and menu photos', () => {
     expect(screen.getByAltText('Menu page 1')).toBeTruthy()
     click('Menu added, tell the restaurant')
     expect(done).toHaveBeenCalledWith('r')
+  })
+})
+
+describe('home page', () => {
+  it('offers the trial and sign in, and gives no way into the admin area', () => {
+    render(<MemoryRouter><Home /></MemoryRouter>)
+    expect(screen.getByRole('link', { name: 'Start free for 45 days' }).getAttribute('href')).toContain('mailto:sonisahil9905@gmail.com')
+    expect(screen.getByRole('link', { name: /Sign in/ }).getAttribute('href')).toBe('/login')
+    expect(screen.queryByRole('link', { name: /admin/i })).toBeNull()
   })
 })
