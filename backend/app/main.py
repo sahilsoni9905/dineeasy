@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api import admin, announcements, help, menu_requests, auth, chat, customers, reports, usage, feedback, health, live, menu, orders, payroll, public, restaurant, staff, tables
+from app.api import admin, announcements, site, help, menu_requests, auth, chat, customers, reports, usage, feedback, health, live, menu, orders, payroll, public, restaurant, staff, tables
 from app.core.config import Settings, get_settings
 from app.core.db import connect
 from app.core.throttle import LoginThrottle
@@ -27,6 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.login_throttle = LoginThrottle()
     app.state.order_limit = LoginThrottle(limit=6, window_seconds=300)  # per table
     app.state.feedback_limit = LoginThrottle(limit=3, window_seconds=600)  # per table
+    app.state.visit_limit = LoginThrottle(limit=60, window_seconds=600)  # per address
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -50,6 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(chat.router, prefix="/api")
     app.include_router(announcements.router, prefix="/api")
     app.include_router(help.router, prefix="/api")
+    app.include_router(site.router, prefix="/api")
     app.include_router(menu_requests.router, prefix="/api")
     app.include_router(live.router, prefix="/api")
     app.include_router(public.router, prefix="/api")

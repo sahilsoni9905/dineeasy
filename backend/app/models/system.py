@@ -90,3 +90,17 @@ class MenuRequest(TenantDocument):
     class Settings:
         name = "menu_requests"
         indexes = [IndexModel([("restaurant_id", ASCENDING), ("_id", DESCENDING)])]
+
+
+class SiteVisit(TimestampedDocument):
+    """One home page visitor on one day. `visitor` is a one-way code, not an address."""
+
+    day: str
+    visitor: str
+    views: int = 0
+    whatsapp: bool = False
+    email: bool = False
+
+    class Settings:
+        name = "site_visits"
+        indexes = [IndexModel([("day", ASCENDING), ("visitor", ASCENDING)], unique=True)]

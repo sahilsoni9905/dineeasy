@@ -1,6 +1,8 @@
 import { BellRing, Camera, ChartColumn, Check, LogIn, Mail, MessageCircle, QrCode, ReceiptText, Repeat, Users } from 'lucide-react'
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { useAuth } from '../lib/auth'
+import { track } from '../lib/site'
 import './home.css'
 
 const EMAIL = 'sonisahil9905@gmail.com'
@@ -42,6 +44,15 @@ const questions = [
 export default function Home() {
   const page = useRef<HTMLDivElement>(null)
   const laptop = useRef<HTMLDivElement>(null)
+  const { user } = useAuth()
+  const counted = useRef(false)
+
+  // Count the visit once we know it isn't someone already signed in.
+  useEffect(() => {
+    if (user !== null || counted.current) return
+    counted.current = true
+    track('view')
+  }, [user])
 
   useEffect(() => {
     document.title = 'DineEasy: QR ordering and billing for restaurants'
@@ -99,7 +110,7 @@ export default function Home() {
               <h1 className="mt-5 font-display text-4xl leading-tight font-semibold sm:text-5xl">Your tables take<br /><span className="grad">orders themselves.</span></h1>
               <p className="mx-auto mt-5 max-w-lg text-lg text-orange-100/80 lg:mx-0">Customers scan a QR and order in seconds. You see it at once. Billing, staff and repeat customers, all in one place.</p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
-                <Primary href={trial}>Start free for 45 days</Primary>
+                <Primary href={trial} onClick={() => track('email')}>Start free for 45 days</Primary>
                 <a href="#how" className="glass flex min-h-13 items-center justify-center rounded-2xl px-6 font-bold">See how it works</a>
               </div>
               <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-orange-100/80 lg:justify-start">
@@ -194,18 +205,18 @@ export default function Home() {
             <div className="glow -top-10 -right-10 size-60 bg-amber-300/40" />
             <h2 className="relative font-display text-3xl font-semibold sm:text-5xl">Try it free for 45 days</h2>
             <p className="relative mx-auto mt-3 max-w-md text-orange-50">Not a single rupee. Write to us and we will set up your restaurant with you.</p>
-            <a href={whatsapp} target="_blank" rel="noreferrer" className="relative mt-7 mr-0 flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-7 font-bold text-white shadow-xl transition-transform hover:scale-105 sm:mr-3 sm:inline-flex">
+            <a href={whatsapp} onClick={() => track('whatsapp')} target="_blank" rel="noreferrer" className="relative mt-7 mr-0 flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-7 font-bold text-white shadow-xl transition-transform hover:scale-105 sm:mr-3 sm:inline-flex">
               <MessageCircle className="size-5" /> WhatsApp us
             </a>
-            <a href={trial} className="relative mt-3 sm:mt-7 inline-flex min-h-13 items-center gap-2 rounded-2xl bg-white px-7 font-bold text-brand-800 shadow-xl transition-transform hover:scale-105">
+            <a href={trial} onClick={() => track('email')} className="relative mt-3 sm:mt-7 inline-flex min-h-13 items-center gap-2 rounded-2xl bg-white px-7 font-bold text-brand-800 shadow-xl transition-transform hover:scale-105">
               <Mail className="size-5" /> Email us to start
             </a>
-            <p className="relative mt-4 text-sm">Contact: <a href={`mailto:${EMAIL}`} className="inline-block min-h-6 font-bold break-all underline">{EMAIL}</a></p>
+            <p className="relative mt-4 text-sm">Contact: <a href={`mailto:${EMAIL}`} onClick={() => track('email')} className="inline-block min-h-6 font-bold break-all underline">{EMAIL}</a></p>
           </div>
         </section>
       </main>
 
-      <a href={whatsapp} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex min-h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 font-bold text-white shadow-2xl transition-transform hover:scale-105">
+      <a href={whatsapp} onClick={() => track('whatsapp')} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex min-h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 font-bold text-white shadow-2xl transition-transform hover:scale-105">
         <MessageCircle className="size-7" /><span className="hidden sm:inline">WhatsApp</span>
       </a>
 
@@ -214,9 +225,9 @@ export default function Home() {
   )
 }
 
-function Primary({ href, children }: { href: string; children: ReactNode }) {
+function Primary({ href, onClick, children }: { href: string; onClick: () => void; children: ReactNode }) {
   return (
-    <a href={href} className="flex min-h-13 items-center justify-center rounded-2xl bg-linear-to-r from-orange-500 to-amber-500 px-7 font-bold text-[#1c0f06] shadow-lg shadow-orange-600/40 transition-transform hover:scale-105">
+    <a href={href} onClick={onClick} className="flex min-h-13 items-center justify-center rounded-2xl bg-linear-to-r from-orange-500 to-amber-500 px-7 font-bold text-[#1c0f06] shadow-lg shadow-orange-600/40 transition-transform hover:scale-105">
       {children}
     </a>
   )

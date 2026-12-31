@@ -3,7 +3,7 @@ from app.models.order import Bill, Counter, Order, Table
 from app.models.people import Attendance, Customer, Employee, Feedback, SalaryRecord
 from app.models.restaurant import Restaurant
 from app.models.session import Session
-from app.models.system import Announcement, AuditLog, ChatMessage, HelpVideo, MenuRequest, Notification
+from app.models.system import Announcement, AuditLog, ChatMessage, HelpVideo, MenuRequest, Notification, SiteVisit
 from app.models.user import User
 
 DOCUMENT_MODELS = [
@@ -27,4 +27,5 @@ DOCUMENT_MODELS = [
     Announcement,
     HelpVideo,
     MenuRequest,
+    SiteVisit,
 ]

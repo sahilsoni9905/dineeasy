@@ -340,3 +340,8 @@ A phase is finished only after its tests pass and the screens are checked on pho
 
 - New public page at `/`: offer, features, app screenshots (made-up data in frontend/public/shots), contact email.
 - 54 website tests pass; checked at desktop, 360px and 320px.
+
+## Home page visitors (2026-12-31)
+
+- Super Admin > Website: visitors, page opens, WhatsApp and email taps. No cookies or stored addresses.
+- 120 backend, 54 website tests pass.

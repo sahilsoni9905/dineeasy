@@ -1,4 +1,4 @@
-import { Activity, BarChart3, Camera, CircleHelp, Megaphone, MessagesSquare, Plus, Search, Store } from 'lucide-react'
+import { Activity, BarChart3, Globe, Camera, CircleHelp, Megaphone, MessagesSquare, Plus, Search, Store } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { RestaurantForm } from '../components/RestaurantForm'
 import { Shell } from '../components/Shell'
@@ -13,10 +13,12 @@ import AdminHelp from './AdminHelp'
 import AdminMenus, { useMenuRequests } from './AdminMenus'
 import AdminNotices from './AdminNotices'
 import UsageSection from './UsageSection'
+import WebsiteSection from './WebsiteSection'
 
 const nav = [
   { id: 'overview', label: 'Overview', icon: BarChart3 },
   { id: 'usage', label: 'Usage', icon: Activity },
+  { id: 'website', label: 'Website', icon: Globe },
   { id: 'shops', label: 'Restaurants', icon: Store },
   { id: 'menus', label: 'Menus', icon: Camera },
   { id: 'chats', label: 'Chats', icon: MessagesSquare },
@@ -52,7 +54,7 @@ export default function Admin() {
     load()
   }, [load])
 
-  const ownPage = section === 'usage' || section === 'chats' || section === 'notices' || section === 'menus' || section === 'help' // these draw their own page
+  const ownPage = section === 'usage' || section === 'chats' || section === 'notices' || section === 'menus' || section === 'help' || section === 'website' // these draw their own page
   const all = shops ?? []
   const attention = all.filter((s) => s.state !== 'active' || endingSoon(s))
   const text = query.trim().toLowerCase()
@@ -67,6 +69,7 @@ export default function Admin() {
   return (
     <Shell title="Super Admin" subtitle="All restaurants" nav={nav.map((n) => (n.id === 'chats' ? { ...n, badge: chats.unread } : n.id === 'menus' ? { ...n, badge: menus.waiting } : n))} active={section} onSelect={setSection}>
       {section === 'usage' && <UsageSection />}
+      {section === 'website' && <WebsiteSection />}
       {section === 'chats' && <AdminChats chats={chats} />}
       {section === 'notices' && <AdminNotices shops={all} />}
       {section === 'menus' && <AdminMenus requests={menus} shops={all} />}

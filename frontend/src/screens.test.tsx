@@ -881,8 +881,17 @@ describe('help and menu photos', () => {
 })
 
 describe('home page', () => {
-  it('offers the trial and sign in, and gives no way into the admin area', () => {
-    render(<MemoryRouter><Home /></MemoryRouter>)
+  it('offers the trial and sign in, counts the visit, and gives no way into the admin area', async () => {
+    const events: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      if (url !== '/api/site/event') return new Response(null, { status: 401 })
+      events.push(JSON.parse(init.body as string).kind)
+      return new Response(null, { status: 204 })
+    }))
+    render(<AuthProvider><MemoryRouter><Home /></MemoryRouter></AuthProvider>)
+    await vi.waitFor(() => expect(events).toEqual(['view']))
+    fireEvent.click(screen.getByRole('link', { name: 'Chat on WhatsApp' }))
+    expect(events).toEqual(['view', 'whatsapp'])
     expect(screen.getByRole('link', { name: 'Start free for 45 days' }).getAttribute('href')).toContain('mailto:sonisahil9905@gmail.com')
     expect(screen.getByRole('link', { name: /Sign in/ }).getAttribute('href')).toBe('/login')
     expect(screen.getByRole('link', { name: 'Chat on WhatsApp' }).getAttribute('href')).toContain('https://wa.me/919304735742?text=')
