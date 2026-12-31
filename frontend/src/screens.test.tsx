@@ -864,6 +864,17 @@ describe('help and menu photos', () => {
     expect(screen.queryByRole('link', { name: /add QR/ })).toBeNull()
   })
 
+  it('plays a YouTube video on the page', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json([
+      { id: '1', title: 'How to add QR', description: '', url: 'https://youtube.com/shorts/abcdefghij1?feature=share' },
+    ])))
+    render(<HelpSection />)
+    fireEvent.click(await screen.findByRole('link', { name: /add QR/ }))
+    expect(screen.getByTitle('How to add QR').getAttribute('src')).toContain('youtube-nocookie.com/embed/abcdefghij1?')
+    click('Close')
+    expect(screen.queryByTitle('How to add QR')).toBeNull()
+  })
+
   it('uploads each photo, then sends them', async () => {
     const posted: string[] = []
     let photos: string[] = []

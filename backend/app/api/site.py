@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from pymongo.errors import DuplicateKeyError
 
 from app.api.deps import require_role
+from app.api.help import VideoOut, videos
 from app.models.system import SiteVisit
 from app.models.user import Role, User
 
@@ -67,6 +68,12 @@ async def record(body: Event, request: Request) -> None:
         await visits.update_one({"day": day, "visitor": visitor}, change, upsert=True)
     except DuplicateKeyError:  # two first events at the same moment
         await visits.update_one({"day": day, "visitor": visitor}, change)
+
+
+@router.get("/site/videos")
+async def public_videos() -> list[VideoOut]:
+    """The how-to videos, also shown on the home page to anyone."""
+    return await videos()
 
 
 @router.get("/admin/site")

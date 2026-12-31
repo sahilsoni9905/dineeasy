@@ -15,3 +15,7 @@ export const topics = [
   'How to send offers to old customers',
   'How to add your logo, photos and timings',
 ]
+
+/** The video's id when the link is a YouTube one, in any of its usual shapes. */
+export const youtubeId = (url: string) =>
+  url.match(/^https?:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/)?.[1]

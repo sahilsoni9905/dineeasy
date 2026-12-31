@@ -40,7 +40,7 @@ export default function AdminHelp() {
   return (
     <div className="max-w-3xl">
       <h1 className="text-2xl font-bold">Help videos</h1>
-      <p className="mt-1 text-sm text-muted">Every restaurant sees these under Help.</p>
+      <p className="mt-1 text-sm text-muted">Restaurants see these under Help, and anyone can watch them on the home page.</p>
       {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-red-800">{error}</p>}
 
       <Card className="mt-4 p-4">

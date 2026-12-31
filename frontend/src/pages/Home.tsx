@@ -1,7 +1,9 @@
 import { BellRing, Camera, ChartColumn, Check, LogIn, Mail, MessageCircle, QrCode, ReceiptText, Repeat, Users } from 'lucide-react'
-import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import VideoGallery from '../components/VideoGallery'
 import { useAuth } from '../lib/auth'
+import type { Video } from '../lib/help'
 import { track } from '../lib/site'
 import './home.css'
 
@@ -46,6 +48,16 @@ export default function Home() {
   const laptop = useRef<HTMLDivElement>(null)
   const { user } = useAuth()
   const counted = useRef(false)
+  const [videos, setVideos] = useState<Video[]>([])
+  const [all, setAll] = useState(false)
+
+  // The section stays hidden if there are no videos or they can't be fetched.
+  useEffect(() => {
+    fetch('/api/site/videos')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((found) => Array.isArray(found) && setVideos(found))
+      .catch(() => {})
+  }, [])
 
   // Count the visit once we know it isn't someone already signed in.
   useEffect(() => {
@@ -91,7 +103,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <a href="#top" className="font-display text-2xl font-semibold">Dine<span className="grad">Easy</span></a>
           <nav aria-label="Page" className="flex items-center gap-1 text-sm font-semibold">
-            {[['#features', 'Features'], ['#screens', 'Screens'], ['#contact', 'Contact']].map(([to, label]) => (
+            {[['#features', 'Features'], ['#screens', 'Screens'], ...(videos.length ? [['#videos', 'Videos']] : []), ['#contact', 'Contact']].map(([to, label]) => (
               <a key={to} href={to} className="hidden min-h-11 items-center px-3 text-orange-100/80 hover:text-white sm:flex">{label}</a>
             ))}
             <Link to="/login" className="glass flex min-h-11 items-center gap-2 rounded-xl px-4"><LogIn className="size-4" /> Sign in</Link>
@@ -188,6 +200,16 @@ export default function Home() {
             <div className="mx-auto h-3 w-[108%] max-w-[100vw] -translate-x-[3.7%] rounded-b-2xl bg-linear-to-b from-[#6b564a] to-[#2a1f1a]" />
           </div>
         </Section>
+
+        {videos.length > 0 && (
+          <Section id="videos" title="Watch how it works" about="Short videos. Tap any question to play it.">
+            {/* No scroll-in effect here: these arrive after the page has set that up. */}
+            <VideoGallery videos={all ? videos : videos.slice(0, 6)} dark className="lg:grid-cols-3" />
+            {videos.length > 6 && !all && (
+              <button type="button" onClick={() => setAll(true)} className="glass mx-auto mt-6 flex min-h-12 items-center rounded-2xl px-6 font-bold">Show all {videos.length} videos</button>
+            )}
+          </Section>
+        )}
 
         <Section title="Questions">
           <div className="mx-auto max-w-2xl space-y-3">

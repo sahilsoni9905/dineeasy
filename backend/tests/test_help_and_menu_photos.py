@@ -46,6 +46,8 @@ def test_only_admin_changes_videos_and_restaurants_see_them(client, shops):
     made = client.post("/api/admin/help", json=body, headers=admin).json()[-1]
     for who in ["owner-h1", "help-waiter"]:
         assert client.get("/api/help", headers=sign_in(client, who)).json()[-1]["title"] == "How to add a QR"
+    # The home page shows them too, without signing in.
+    assert client.get("/api/site/videos").json()[-1]["title"] == "How to add a QR"
     changed = client.put(f"/api/admin/help/{made['id']}", json={**body, "title": "Tables and QR"}, headers=admin).json()
     assert changed[-1]["title"] == "Tables and QR"
     assert client.delete(f"/api/admin/help/{made['id']}", headers=admin).json() == []

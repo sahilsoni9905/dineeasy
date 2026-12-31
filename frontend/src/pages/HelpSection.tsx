@@ -1,6 +1,6 @@
-import { CirclePlay, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Card } from '../components/ui'
+import VideoGallery from '../components/VideoGallery'
 import { api } from '../lib/api'
 import type { Video } from '../lib/help'
 
@@ -18,7 +18,7 @@ export default function HelpSection() {
   return (
     <div className="max-w-3xl">
       <h1 className="text-2xl font-bold">Help</h1>
-      <p className="mt-1 text-sm text-muted">Short videos showing how to do things.</p>
+      <p className="mt-1 text-sm text-muted">Tap a question to watch how it is done.</p>
       {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-red-800">{error}</p>}
       {!videos && !error && <p role="status" className="mt-4 text-muted">Loading…</p>}
 
@@ -32,19 +32,7 @@ export default function HelpSection() {
       {videos?.length === 0 && <p className="mt-6 text-muted">Videos are coming soon. Until then, ask us under Support.</p>}
       {!!videos?.length && shown?.length === 0 && <p className="mt-6 text-muted">Nothing matches your search. Ask us under Support.</p>}
 
-      <div className="mt-3 space-y-3">
-        {shown?.map((v) => (
-          <Card key={v.id}>
-            <a href={v.url} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-4">
-              <CirclePlay className="size-10 shrink-0 text-brand-700" />
-              <span className="min-w-0">
-                <span className="block font-bold break-words">{v.title}</span>
-                {v.description && <span className="block text-sm break-words text-muted">{v.description}</span>}
-              </span>
-            </a>
-          </Card>
-        ))}
-      </div>
+      {shown && <VideoGallery videos={shown} className="mt-4" />}
     </div>
   )
 }
