@@ -330,4 +330,4 @@ A phase is finished only after its tests pass and the screens are checked on pho
 - Owner: Menu > Send menu photos (camera or gallery, up to 20, optional note).
 - Super Admin: Menus. Photos beside the menu editor, then "Menu added" tells the restaurant.
   Super Admin can also edit any restaurant's menu.
-- Tests: 119 backend, 53 website, plus a browser run. Not yet on the live site.
+- Tests: 119 backend, 53 website, plus a browser run. Live since 2026-12-31.
