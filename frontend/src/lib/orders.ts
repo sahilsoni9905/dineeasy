@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { alertNewOrder } from './alerts'
 import { api } from './api'
+import type { NewCoupon } from './coupons'
 import { keepFresh } from './live'
 
 export type OrderLine = {
@@ -20,6 +21,9 @@ export type PublicBill = {
   subtotal: number
   discount: number
   discount_percent: number
+  coupon_code?: string | null
+  coupon_off?: number
+  new_coupon?: NewCoupon | null
   charges: { name: string; percent: number; amount: number }[]
   total: number
   paid: boolean

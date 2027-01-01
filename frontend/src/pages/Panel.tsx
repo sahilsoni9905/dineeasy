@@ -1,4 +1,4 @@
-import { Bell, CircleHelp, Headset, LayoutGrid, Star, TrendingUp, Wallet, Store, UserCog, UsersRound, UtensilsCrossed } from 'lucide-react'
+import { Bell, CircleHelp, Headset, LayoutGrid, Star, TicketPercent, TrendingUp, Wallet, Store, UserCog, UsersRound, UtensilsCrossed } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Announcements } from '../components/Announcements'
 import { ChatThread } from '../components/ChatThread'
@@ -15,6 +15,7 @@ import { useAuth } from '../lib/auth'
 import { subscribe } from '../lib/live'
 import { summary, useBoard, type BoardState } from '../lib/orders'
 import BillsSection from './BillsSection'
+import CouponsSection from './CouponsSection'
 import CustomersSection from './CustomersSection'
 import HelpSection from './HelpSection'
 import MenuSection from './MenuSection'
@@ -29,6 +30,7 @@ const nav = [
   { id: 'menu', label: 'Menu', icon: UtensilsCrossed, permission: 'edit_menu' },
   { id: 'staff', label: 'Staff', icon: UserCog, permission: null }, // owner only
   { id: 'customers', label: 'Customers', icon: UsersRound, permission: 'view_customers' },
+  { id: 'coupons', label: 'Coupons', icon: TicketPercent, permission: null }, // owner only
   { id: 'salary', label: 'Salary', icon: Wallet, permission: 'view_salary' },
   { id: 'reports', label: 'Reports', icon: TrendingUp, permission: 'view_reports' },
   { id: 'feedback', label: 'Feedback', icon: Star, permission: 'view_feedback' },
@@ -94,6 +96,7 @@ export default function Panel() {
       {section === 'reports' && <ReportsSection />}
       {section === 'salary' && <SalarySection restaurantName={name} />}
       {section === 'customers' && <CustomersSection restaurantName={name} isOwner={user?.role === 'owner'} />}
+      {section === 'coupons' && <CouponsSection restaurantName={name} />}
       {section === 'feedback' && (
         <div className="max-w-3xl">
           <h1 className="text-2xl font-bold">Feedback</h1>

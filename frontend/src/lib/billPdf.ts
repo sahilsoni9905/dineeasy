@@ -2,6 +2,7 @@
  * The bill as a PDF, made in the browser. It is drawn on a canvas first, so every currency
  * sign and script (₹, हिन्दी, العربية) comes out as on screen, with no font files to ship.
  */
+import { day } from './coupons'
 import { formatMoney } from './money'
 import type { PublicBill } from './orders'
 
@@ -75,11 +76,21 @@ function rows(bill: PublicBill): Row[] {
     { rule: true },
     { left: 'Subtotal', right: money(bill.subtotal) },
     ...(bill.discount ? [{ left: `Discount (${bill.discount_percent}%)`, right: `−${money(bill.discount)}` }] : []),
+    ...(bill.coupon_off ? [{ left: `Coupon ${bill.coupon_code}`, right: `−${money(bill.coupon_off)}` }] : []),
     ...bill.charges.map((c) => ({ left: `${c.name || 'Charge'} (${c.percent}%)`, right: money(c.amount) })),
     { left: 'Total', right: money(bill.total), size: 30, bold: true },
     { rule: true },
     { center: bill.void ? 'CANCELLED' : bill.paid ? 'Paid' : '', bold: true },
     { center: 'Thank you. Please visit again.' },
+    ...(bill.new_coupon && !bill.void
+      ? [
+          { rule: true },
+          { center: `Coupon ${bill.new_coupon.code}`, size: 28, bold: true },
+          { center: `${money(bill.new_coupon.amount)} off your next visit` },
+          ...(bill.new_coupon.use_min ? [{ center: `On a bill of ${money(bill.new_coupon.use_min)} or more` }] : []),
+          { center: `Valid till ${day(bill.new_coupon.expires_on)}` },
+        ]
+      : []),
   ]
 }
 

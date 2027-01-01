@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { whatsappLink } from '../lib/admin'
 import { downloadBill } from '../lib/billPdf'
+import { couponText, day } from '../lib/coupons'
 import { formatMoney } from '../lib/money'
 import { billLink, type Bill, type PublicBill } from '../lib/orders'
 import { onlyWorksHere } from '../lib/qr'
@@ -35,6 +36,7 @@ export function BillView({ bill }: { bill: PublicBill }) {
       <dl className="space-y-0.5 py-2 text-sm">
         <div className={row}><dt>Subtotal</dt><dd>{money(bill.subtotal)}</dd></div>
         {bill.discount > 0 && <div className={row}><dt>Discount ({bill.discount_percent}%)</dt><dd>−{money(bill.discount)}</dd></div>}
+        {!!bill.coupon_off && <div className={row}><dt>Coupon {bill.coupon_code}</dt><dd>−{money(bill.coupon_off)}</dd></div>}
         {bill.charges.map((c, i) => (
           <div key={i} className={row}><dt>{c.name || 'Charge'} ({c.percent}%)</dt><dd>{money(c.amount)}</dd></div>
         ))}
@@ -43,6 +45,13 @@ export function BillView({ bill }: { bill: PublicBill }) {
       <p className="border-t border-dashed border-stone-400 pt-2 text-center text-sm">
         {bill.void ? <b>CANCELLED</b> : bill.paid && <b>Paid · </b>} Thank you. Please visit again.
       </p>
+      {bill.new_coupon && !bill.void && (
+        <div className="mt-3 rounded-xl border-2 border-dashed border-stone-400 p-3 text-center text-sm">
+          <p className="font-bold">Coupon <span className="font-mono text-lg tracking-wider">{bill.new_coupon.code}</span></p>
+          <p>{money(bill.new_coupon.amount)} off your next visit{bill.new_coupon.use_min > 0 && ` on a bill of ${money(bill.new_coupon.use_min)} or more`}</p>
+          <p>Valid till {day(bill.new_coupon.expires_on)}</p>
+        </div>
+      )}
     </article>
   )
 }
@@ -84,7 +93,7 @@ export function PdfButton({ bill }: { bill: PublicBill }) {
 
 /** Print, save or send a bill. */
 export function BillActions({ bill }: { bill: Bill }) {
-  const message = `Thank you for visiting ${bill.restaurant_name}! Your bill #${bill.number} is ${formatMoney(bill.total, bill.currency)}: ${billLink(bill.public_token)}`
+  const message = `Thank you for visiting ${bill.restaurant_name}! Your bill #${bill.number} is ${formatMoney(bill.total, bill.currency)}: ${billLink(bill.public_token)}${bill.new_coupon ? `\n\n${couponText(bill.new_coupon, bill.currency)}` : ''}`
   return (
     <>
       <div className="grid grid-cols-3 gap-2">

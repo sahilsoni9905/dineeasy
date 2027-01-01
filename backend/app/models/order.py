@@ -75,6 +75,15 @@ class Charge(BaseModel):
     amount: int = Field(ge=0)
 
 
+class BillCoupon(BaseModel):
+    """The coupon a bill gives for the next visit."""
+
+    code: str
+    amount: int = Field(gt=0)
+    use_min: int = Field(default=0, ge=0)
+    expires_on: str  # ISO date, the last day it works
+
+
 class Bill(TenantDocument):
     order_id: PydanticObjectId
     number: int  # counts up separately for each restaurant
@@ -82,6 +91,9 @@ class Bill(TenantDocument):
     lines: list[OrderLine]
     subtotal: int = Field(ge=0)
     discount: int = Field(default=0, ge=0)
+    coupon_code: str | None = None  # the coupon used on this bill
+    coupon_off: int = Field(default=0, ge=0)
+    new_coupon: BillCoupon | None = None
     charges: list[Charge] = []
     total: int = Field(ge=0)
     discount_percent: float = Field(default=0, ge=0, le=100)
@@ -105,6 +117,26 @@ class Bill(TenantDocument):
             IndexModel([("restaurant_id", ASCENDING), ("number", ASCENDING)], unique=True),
             IndexModel([("order_id", ASCENDING)], unique=True),
             IndexModel([("public_token", ASCENDING)], unique=True),
+        ]
+
+
+class Coupon(TenantDocument):
+    """Saved when the bill that gave it is completed."""
+
+    code: str
+    phone: str | None
+    amount: int = Field(gt=0)
+    use_min: int = Field(default=0, ge=0)
+    expires_on: str
+    earned_bill: int  # bill numbers, for the owner to look back
+    used_bill: int | None = None
+    used_at: datetime | None = None
+
+    class Settings:
+        name = "coupons"
+        indexes = [
+            IndexModel([("restaurant_id", ASCENDING), ("code", ASCENDING)], unique=True),
+            IndexModel([("restaurant_id", ASCENDING), ("phone", ASCENDING)]),
         ]
 
 

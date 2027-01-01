@@ -2,9 +2,11 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { api } from '../lib/api'
 import { billTotals, clampPercent } from '../lib/cart'
+import type { Coupon } from '../lib/coupons'
 import { formatMoney, fromMinor, toMinor } from '../lib/money'
 import { itemCount, type Bill, type BoardState, type Order, type OrderLine, type TableOrder } from '../lib/orders'
 import { BillActions } from './BillView'
+import { CouponPicker } from './CouponPicker'
 import { CustomerVisits } from './CustomerVisits'
 import { Button, Sheet, Stepper, fieldClass } from './ui'
 
@@ -155,6 +157,9 @@ function BillForm({ table, order, currency, canDiscount, board, current, run, on
   const [phone, setPhone] = useState(saved?.customer_phone ?? '')
   const [consent, setConsent] = useState(saved?.marketing_consent ?? false)
   const [paid, setPaid] = useState(true)
+  // A bill made earlier keeps its coupon; only the code and amount are needed here.
+  const [coupon, setCoupon] = useState<Coupon | null>(() =>
+    saved?.coupon_code ? ({ code: saved.coupon_code, amount: saved.coupon_off ?? 0, use_min: 0 } as Coupon) : null)
   const [seenSends, setSeenSends] = useState(order.sends)
   const [confirmCancel, setConfirmCancel] = useState(false)
 
@@ -162,11 +167,12 @@ function BillForm({ table, order, currency, canDiscount, board, current, run, on
   const applied = charges.map((c) => ({ id: c.id, name: c.name.trim(), percent: clampPercent(Number(c.percent)) })).filter((c) => c.percent > 0)
   const number = phone.replace(/[\s\-()]/g, '')
   const badPhone = number !== '' && !/^\+[1-9]\d{6,14}$/.test(number)
-  const totals = billTotals(order.lines.map((l) => ({ id: l.id, name: l.name, price: l.unit_price, qty: l.quantity })), percent, applied)
+  const totals = billTotals(order.lines.map((l) => ({ id: l.id, name: l.name, price: l.unit_price, qty: l.quantity })), percent, applied, coupon?.amount)
+  const couponShort = !!coupon && totals.subtotal < coupon.use_min
 
   const matches = (bill: Bill, revision: number) =>
     bill.revision === revision && bill.discount_percent === percent && (bill.customer_phone ?? '') === number &&
-    bill.marketing_consent === (consent && number !== '') &&
+    bill.marketing_consent === (consent && number !== '') && (bill.coupon_code ?? '') === (coupon?.code ?? '') &&
     JSON.stringify(bill.charges.map((c) => [c.name, c.percent])) === JSON.stringify(applied.map((c) => [c.name, c.percent]))
   const ready = saved && matches(saved, order.revision) ? saved : null
   const newItems = order.sends > seenSends
@@ -182,6 +188,7 @@ function BillForm({ table, order, currency, canDiscount, board, current, run, on
       charges: applied.map((c) => ({ name: c.name, percent: c.percent })),
       customer_phone: number || null,
       marketing_consent: consent && number !== '',
+      ...(coupon && { coupon_code: coupon.code }),
     })
     board.apply(table.id, { ...now, bill })
     return bill
@@ -243,9 +250,12 @@ function BillForm({ table, order, currency, canDiscount, board, current, run, on
         </label>
       )}
 
+      <CouponPicker phone={badPhone ? '' : number} subtotal={totals.subtotal} currency={currency} applied={coupon} onApply={setCoupon} />
+
       <dl className="mt-4 space-y-1 border-t border-line pt-3 tabular-nums">
         <div className="flex justify-between text-muted"><dt>Subtotal</dt><dd>{money(totals.subtotal)}</dd></div>
         {totals.discount > 0 && <div className="flex justify-between text-muted"><dt>Discount</dt><dd>−{money(totals.discount)}</dd></div>}
+        {totals.couponOff > 0 && <div className="flex justify-between text-emerald-800"><dt>Coupon</dt><dd>−{money(totals.couponOff)}</dd></div>}
         {totals.charges.map((c) => (
           <div key={c.id} className="flex justify-between text-muted"><dt>{c.name || 'Charge'} ({c.percent}%)</dt><dd>{money(c.amount)}</dd></div>
         ))}
@@ -263,10 +273,11 @@ function BillForm({ table, order, currency, canDiscount, board, current, run, on
         {ready ? (
           <>
             <p className="mb-2 text-sm font-semibold text-emerald-800">Bill #{ready.number} is ready</p>
+            {ready.new_coupon && <p className="mb-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">🎁 This customer gets a <b>{money(ready.new_coupon.amount)}</b> coupon. It goes in the WhatsApp message.</p>}
             <BillActions bill={ready} />
           </>
         ) : (
-          <Button variant="secondary" className="w-full" disabled={badPhone} onClick={() => run(async () => { await makeBill() })}>
+          <Button variant="secondary" className="w-full" disabled={badPhone || couponShort} onClick={() => run(async () => { await makeBill() })}>
             {saved ? 'Update bill' : 'Make bill'} to print or send
           </Button>
         )}
@@ -276,7 +287,7 @@ function BillForm({ table, order, currency, canDiscount, board, current, run, on
         <input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} className="size-5" />
         Payment received
       </label>
-      <Button variant="success" className="mt-2 w-full" disabled={badPhone || newItems} onClick={complete}>Complete and reset</Button>
+      <Button variant="success" className="mt-2 w-full" disabled={badPhone || couponShort || newItems} onClick={complete}>Complete and reset</Button>
 
       {confirmCancel ? (
         <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">

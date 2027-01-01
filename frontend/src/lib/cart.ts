@@ -20,12 +20,14 @@ export type Charge = { id: string; name: string; percent: number }
 export const clampPercent = (value: number) => Math.min(Math.max(value || 0, 0), 100)
 
 /** Discount comes off first; each charge is then worked out on the discounted amount. */
-export function billTotals(lines: Line[], discountPercent: number, charges: Charge[]) {
+export function billTotals(lines: Line[], discountPercent: number, charges: Charge[], coupon = 0) {
   const sub = subtotal(lines)
   const discount = discountAmount(sub, discountPercent)
-  const applied = charges.map((c) => ({ ...c, amount: Math.round(((sub - discount) * clampPercent(c.percent)) / 100) }))
-  const total = sub - discount + applied.reduce((sum, c) => sum + c.amount, 0)
-  return { subtotal: sub, discount, charges: applied, total }
+  const couponOff = Math.min(coupon, sub - discount)
+  const rest = sub - discount - couponOff
+  const applied = charges.map((c) => ({ ...c, amount: Math.round((rest * clampPercent(c.percent)) / 100) }))
+  const total = rest + applied.reduce((sum, c) => sum + c.amount, 0)
+  return { subtotal: sub, discount, couponOff, charges: applied, total }
 }
 
 /** A line in the diner's cart. The same dish with another size or extra is a separate line. */

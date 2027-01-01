@@ -1,5 +1,5 @@
 from app.models.menu import MenuCategory, MenuItem
-from app.models.order import Bill, Counter, Order, Table
+from app.models.order import Bill, Counter, Coupon, Order, Table
 from app.models.people import Attendance, Customer, Employee, Feedback, SalaryRecord
 from app.models.restaurant import Restaurant
 from app.models.session import Session
@@ -23,6 +23,7 @@ DOCUMENT_MODELS = [
     AuditLog,
     Session,
     Counter,
+    Coupon,
     ChatMessage,
     Announcement,
     HelpVideo,

@@ -39,6 +39,11 @@ class Restaurant(TimestampedDocument):
     followup_days: int = 30
     offer_percent: int = 10
     offer_message: str = "Hi {name}, we miss you at {restaurant}! Come back and enjoy {discount}% off on your next visit."
+    # Coupons sent with a bill. Amounts are in the currency's smallest unit.
+    coupon_enabled: bool = False
+    coupon_earn_min: int = 0  # a bill of this total or more earns one
+    coupon_amount: int = 0  # fixed amount off the next visit
+    coupon_use_min: int = 0  # 0 = no minimum to use it
     # Locale
     country: str = "IN"
     currency: str = "INR"

@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from app.api.deps import require_permission, require_role
 from app.api.restaurant import my_restaurant
 from app.models.base import utcnow
-from app.models.order import Bill
+from app.models.order import Bill, Coupon
 from app.models.people import Customer
 from app.models.restaurant import Restaurant
 from app.models.system import AuditLog
@@ -152,5 +152,6 @@ async def delete_customer(customer_id: PydanticObjectId, user: Viewer, restauran
     await Bill.find({"restaurant_id": restaurant.id, "customer_phone": customer.phone}).update(
         {"$set": {"customer_phone": None, "marketing_consent": False}}
     )
+    await Coupon.find({"restaurant_id": restaurant.id, "phone": customer.phone}).update({"$set": {"phone": None}})
     await customer.delete()
     await AuditLog(actor_id=user.id, restaurant_id=restaurant.id, action="customer.deleted", detail="").insert()

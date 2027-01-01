@@ -12,12 +12,14 @@ def percent_of(amount: int, percent: float) -> int:
     return int(exact.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
-def totals(lines: list[OrderLine], discount_percent: float, charges: list[tuple[str, float]]):
-    """Discount first; each charge is then worked out on the discounted amount."""
+def totals(lines: list[OrderLine], discount_percent: float, charges: list[tuple[str, float]], coupon: int = 0):
+    """Discount, then coupon; each charge is worked out on what is left."""
     subtotal = sum(line.unit_price * line.quantity for line in lines)
     discount = percent_of(subtotal, discount_percent)
-    applied = [Charge(name=name, percent=percent, amount=percent_of(subtotal - discount, percent)) for name, percent in charges]
-    return subtotal, discount, applied, subtotal - discount + sum(c.amount for c in applied)
+    coupon_off = min(coupon, subtotal - discount)
+    rest = subtotal - discount - coupon_off
+    applied = [Charge(name=name, percent=percent, amount=percent_of(rest, percent)) for name, percent in charges]
+    return subtotal, discount, coupon_off, applied, rest + sum(c.amount for c in applied)
 
 
 async def next_bill_number(restaurant_id: PydanticObjectId) -> int:

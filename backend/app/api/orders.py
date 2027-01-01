@@ -20,10 +20,11 @@ from app.api.restaurant import my_restaurant
 from app.api.tables import natural
 from app.models.base import utcnow
 from app.models.menu import MenuItem
-from app.models.order import Bill, Charge, Order, OrderLine, OrderStatus, Table
+from app.models.order import Bill, BillCoupon, Charge, Order, OrderLine, OrderStatus, Table
 from app.models.people import Customer
 from app.models.restaurant import Restaurant
 from app.models.user import Permission, User
+from app.services import coupons
 from app.services.billing import next_bill_number, totals
 from app.services.ordering import MAX_LINES_PER_TABLE
 
@@ -61,6 +62,7 @@ class BillIn(BaseModel):
     charges: list[ChargeIn] = Field(default=[], max_length=6)
     customer_phone: Phone | None = None
     marketing_consent: bool = False
+    coupon_code: str | None = Field(default=None, max_length=20)
 
 
 class CompleteIn(BaseModel):
@@ -79,6 +81,9 @@ class PublicBill(BaseModel):
     subtotal: int
     discount: int
     discount_percent: float
+    coupon_code: str | None
+    coupon_off: int
+    new_coupon: BillCoupon | None
     charges: list[Charge]
     total: int
     paid: bool
@@ -288,13 +293,23 @@ async def make_bill(order_id: PydanticObjectId, body: BillIn, request: Request, 
         raise HTTPException(403, "You cannot give discounts")
 
     table = await Table.get(order.table_id)
-    subtotal, discount, charges, total = totals(order.lines, body.discount_percent, [(c.name, c.percent) for c in body.charges])
+    coupon = None
+    if body.coupon_code:
+        try:
+            coupon = await coupons.redeemable(restaurant, body.coupon_code, order.total)
+        except coupons.CouponProblem as error:
+            raise HTTPException(409, str(error))
+    subtotal, discount, coupon_off, charges, total = totals(
+        order.lines, body.discount_percent, [(c.name, c.percent) for c in body.charges], coupon.amount if coupon else 0
+    )
     values = {
         "table_label": table.label if table else "", "lines": order.lines, "subtotal": subtotal,
         "discount": discount, "discount_percent": body.discount_percent, "charges": charges, "total": total,
         "revision": order.revision, "restaurant_name": restaurant.name, "logo_url": restaurant.logo_url,
         "address": restaurant.address, "phone": restaurant.phone, "currency": restaurant.currency,
         "customer_phone": body.customer_phone, "marketing_consent": body.marketing_consent,
+        "coupon_code": coupon.code if coupon else None, "coupon_off": coupon_off,
+        "new_coupon": coupons.earned(restaurant, total, body.customer_phone, bill.new_coupon if bill else None),
     }
     if bill is None:
         bill = await Bill(
@@ -334,9 +349,18 @@ async def complete(order_id: PydanticObjectId, body: CompleteIn, request: Reques
     bill = await Bill.find_one(Bill.order_id == order.id)
     if bill is None or bill.revision != order.revision or body.revision != order.revision:
         raise HTTPException(409, "The order changed. Please check the bill again.")
-    await change(order, {"revision": body.revision}, {"$set": {"status": OrderStatus.COMPLETED.value, "completed_at": utcnow(), "unseen": False}})
+    if bill.coupon_code and not await coupons.claim(bill):
+        raise HTTPException(409, "This coupon has just been used. Remove it and update the bill.")
+    try:
+        await change(order, {"revision": body.revision}, {"$set": {"status": OrderStatus.COMPLETED.value, "completed_at": utcnow(), "unseen": False}})
+    except HTTPException:
+        if bill.coupon_code:
+            await coupons.release(bill)
+        raise
     bill.paid = body.paid
     await bill.save()
+    if bill.new_coupon:
+        await coupons.save_earned(bill)
     if bill.customer_phone:
         await remember_customer(bill)
     await notify(request, restaurant)

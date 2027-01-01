@@ -215,6 +215,23 @@ describe('orders and billing', () => {
     expect(shop.sent).toEqual([])
   })
 
+  it('offers the coupon a number has, and takes it off the total', async () => {
+    const shop = signedInAs(person({}))
+    const answer = fetch
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      if (url === '/api/customers/visits') return Response.json({ name: '', visits: 0, last_visit_on: null, days_since: null })
+      if (url === '/api/coupons/check') return Response.json([{ code: 'AB7K2M', amount: 10000, use_min: 0, expires_on: '2999-01-01', status: 'active' }])
+      return answer(url, init)
+    }))
+    appAt('/panel')
+    await openTable()
+    type('Customer WhatsApp number (optional)', '+919876543210')
+    fireEvent.click(await screen.findByRole('button', { name: 'Apply' }, { timeout: 2000 }))
+    expect(screen.getByRole('button', { name: 'Remove coupon' })).toBeTruthy()
+    click('Make bill to print or send')
+    await vi.waitFor(() => expect(shop.sent.at(-1)?.body).toMatchObject({ coupon_code: 'AB7K2M' }))
+  })
+
   it('offers print, PDF and WhatsApp once the bill is made', async () => {
     signedInAs(person({}))
     appAt('/panel')
