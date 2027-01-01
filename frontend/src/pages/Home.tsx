@@ -1,4 +1,4 @@
-import { BellRing, Camera, ChartColumn, Check, LogIn, Mail, MessageCircle, QrCode, ReceiptText, Repeat, Users } from 'lucide-react'
+import { BellRing, Camera, ChartColumn, Check, LogIn, Mail, MessageCircle, Play, QrCode, ReceiptText, Repeat, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import VideoGallery from '../components/VideoGallery'
@@ -10,6 +10,9 @@ import './home.css'
 const EMAIL = 'sonisahil9905@gmail.com'
 const whatsapp = `https://wa.me/919304735742?text=${encodeURIComponent('Hello, I want to try DineEasy free for 45 days.')}`
 const trial = `mailto:${EMAIL}?subject=${encodeURIComponent('DineEasy: 45 days free trial')}&body=${encodeURIComponent('Hello,\n\nI want to try DineEasy free for 45 days.\n\nRestaurant name:\nCity:\nPhone / WhatsApp:\n')}`
+
+const PRICE = '₹2199'
+const included = ['Everything included, nothing locked', 'No card and no advance payment', 'We set it up with you', 'Do not like it? Pay nothing']
 
 const benefits = [
   [QrCode, 'QR ordering', 'Customers scan the code on their table and order. No app, no name, no number.'],
@@ -40,7 +43,8 @@ const questions = [
   ['Do my customers need to download an app?', 'No. The menu opens in their phone browser when they scan the QR.'],
   ['Do I need any special machine?', 'No. A phone or computer with internet is enough. A printer is only needed if you want paper bills.'],
   ['Does it collect payments?', 'No. You take payment the way you do today.'],
-  ['How do I get an account?', 'Write to us. We create it, send your login and help you set up.'],
+  ['How do I get an account?', 'Message us on WhatsApp. We create it, send your username and password, and help you set up.'],
+  ['What happens after 45 days?', `If you like DineEasy, contact us to continue at ${PRICE} a month. If you do not, you pay nothing.`],
 ]
 
 export default function Home() {
@@ -103,7 +107,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <a href="#top" className="font-display text-2xl font-semibold">Dine<span className="grad">Easy</span></a>
           <nav aria-label="Page" className="flex items-center gap-1 text-sm font-semibold">
-            {[['#features', 'Features'], ['#screens', 'Screens'], ...(videos.length ? [['#videos', 'Videos']] : []), ['#contact', 'Contact']].map(([to, label]) => (
+            {[['#demo', 'Demo'], ['#features', 'Features'], ['#pricing', 'Pricing'], ['#screens', 'Screens'], ...(videos.length ? [['#videos', 'Videos']] : []), ['#contact', 'Contact']].map(([to, label]) => (
               <a key={to} href={to} className="hidden min-h-11 items-center px-3 text-orange-100/80 hover:text-white sm:flex">{label}</a>
             ))}
             <Link to="/login" className="glass flex min-h-11 items-center gap-2 rounded-xl px-4"><LogIn className="size-4" /> Sign in</Link>
@@ -118,12 +122,12 @@ export default function Home() {
           <div className="floor" />
           <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pt-12 pb-20 lg:grid-cols-2 lg:pt-20">
             <div className="text-center lg:text-left">
-              <p className="glass inline-block rounded-full px-4 py-1.5 text-sm font-semibold text-amber-200">🎉 45 days free. Not a single rupee.</p>
+              <p className="glass inline-block rounded-full px-4 py-1.5 text-sm font-semibold text-amber-200">🎉 45 days completely free, then {PRICE} a month</p>
               <h1 className="mt-5 font-display text-4xl leading-tight font-semibold sm:text-5xl">Your tables take<br /><span className="grad">orders themselves.</span></h1>
               <p className="mx-auto mt-5 max-w-lg text-lg text-orange-100/80 lg:mx-0">Customers scan a QR and order in seconds. You see it at once. Billing, staff and repeat customers, all in one place.</p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
-                <Primary href={trial} onClick={() => track('email')}>Start free for 45 days</Primary>
-                <a href="#how" className="glass flex min-h-13 items-center justify-center rounded-2xl px-6 font-bold">See how it works</a>
+                <Primary href={whatsapp} onClick={() => track('whatsapp')}>Start free for 45 days</Primary>
+                <a href="#demo" className="glass flex min-h-13 items-center justify-center gap-2 rounded-2xl px-6 font-bold"><Play className="size-4" /> Watch the 2 minute video</a>
               </div>
               <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-orange-100/80 lg:justify-start">
                 {['No app to download', 'Easy to use', 'We help you set up'].map((t) => (
@@ -151,6 +155,18 @@ export default function Home() {
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section id="demo" className="scroll-mt-20 px-4 py-10">
+          <div className="mx-auto max-w-xl text-center">
+            <h2 className="font-display text-3xl font-semibold sm:text-4xl">See DineEasy in <span className="grad">2 minutes</span></h2>
+            <p className="mt-2 text-orange-100/70">Your daily problems, and how we solve them. In Hinglish, turn the sound on.</p>
+            {/* Nothing is downloaded until someone presses play. */}
+            <video controls playsInline preload="none" poster="/dineeasy-poster.webp" aria-label="DineEasy video"
+              className="mx-auto mt-6 aspect-[9/16] w-full max-w-[20rem] rounded-3xl border border-white/20 bg-black shadow-[0_40px_90px_-30px_rgb(249_115_22/0.6)]">
+              <source src="/dineeasy.mp4" type="video/mp4" />
+            </video>
           </div>
         </section>
 
@@ -211,6 +227,24 @@ export default function Home() {
           </Section>
         )}
 
+        <Section id="pricing" title="Simple pricing" about="Just try it and see if you are comfortable with it.">
+          <div className="reveal glass mx-auto max-w-md rounded-[2rem] border-2 border-amber-400/50 p-6 text-center sm:p-8">
+            <p className="inline-block rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-bold text-white">First 45 days completely free</p>
+            <p className="mt-5 font-display text-6xl font-bold"><span className="grad">₹0</span></p>
+            <p className="text-orange-100/80">for 45 days</p>
+            <p className="mt-5 border-t border-white/10 pt-5 text-lg">then <b className="font-display text-3xl">{PRICE}</b> / month</p>
+            <p className="mt-1 text-sm text-orange-100/70">Only if you like it and contact us to continue. We will not chase you.</p>
+            <ul className="mt-5 space-y-2 text-left text-sm">
+              {included.map((t) => (
+                <li key={t} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-emerald-400" />{t}</li>
+              ))}
+            </ul>
+            <a href={whatsapp} onClick={() => track('whatsapp')} target="_blank" rel="noreferrer" className="mt-6 flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 font-bold text-white shadow-xl">
+              <MessageCircle className="size-5 shrink-0" /> DM us for your username and password
+            </a>
+          </div>
+        </Section>
+
         <Section title="Questions">
           <div className="mx-auto max-w-2xl space-y-3">
             {questions.map(([q, a]) => (
@@ -226,7 +260,7 @@ export default function Home() {
           <div className="reveal relative mx-auto max-w-4xl overflow-hidden rounded-[2rem] bg-linear-to-br from-orange-600 via-orange-700 to-red-800 px-6 py-12 text-center shadow-2xl">
             <div className="glow -top-10 -right-10 size-60 bg-amber-300/40" />
             <h2 className="relative font-display text-3xl font-semibold sm:text-5xl">Try it free for 45 days</h2>
-            <p className="relative mx-auto mt-3 max-w-md text-orange-50">Not a single rupee. Write to us and we will set up your restaurant with you.</p>
+            <p className="relative mx-auto mt-3 max-w-md text-orange-50">DM us on WhatsApp for your username and password. We will set up your restaurant with you.</p>
             <a href={whatsapp} onClick={() => track('whatsapp')} target="_blank" rel="noreferrer" className="relative mt-7 mr-0 flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-7 font-bold text-white shadow-xl transition-transform hover:scale-105 sm:mr-3 sm:inline-flex">
               <MessageCircle className="size-5" /> WhatsApp us
             </a>
