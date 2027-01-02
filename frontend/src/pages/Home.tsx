@@ -116,6 +116,7 @@ export default function Home() {
       </header>
 
       <main id="top">
+        <p className="bg-gradient-to-r from-orange-600 to-amber-500 px-4 py-2.5 text-center text-sm font-bold text-white sm:text-base">⭐ Our software is used by 63+ restaurants</p>
         <section className="relative">
           <div className="glow -top-20 -left-24 size-96 bg-orange-600/40" />
           <div className="glow top-40 -right-24 size-80 bg-amber-500/25" />
