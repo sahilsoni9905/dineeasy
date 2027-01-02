@@ -11,7 +11,7 @@ const EMAIL = 'sonisahil9905@gmail.com'
 const whatsapp = `https://wa.me/919304735742?text=${encodeURIComponent('Hello, I want to try DineEasy free for 45 days.')}`
 const trial = `mailto:${EMAIL}?subject=${encodeURIComponent('DineEasy: 45 days free trial')}&body=${encodeURIComponent('Hello,\n\nI want to try DineEasy free for 45 days.\n\nRestaurant name:\nCity:\nPhone / WhatsApp:\n')}`
 
-const PRICE = '₹2199'
+const PRICE = '₹949'
 const included = ['Everything included, nothing locked', 'No card and no advance payment', 'We set it up with you', 'Do not like it? Pay nothing']
 
 const benefits = [
@@ -165,7 +165,7 @@ export default function Home() {
             {/* Nothing is downloaded until someone presses play. */}
             <video controls playsInline preload="none" poster="/dineeasy-poster.webp" aria-label="DineEasy video"
               className="mx-auto mt-6 aspect-[9/16] w-full max-w-[20rem] rounded-3xl border border-white/20 bg-black shadow-[0_40px_90px_-30px_rgb(249_115_22/0.6)]">
-              <source src="/dineeasy.mp4" type="video/mp4" />
+              <source src="/dineeasy-949.mp4" type="video/mp4" />
             </video>
           </div>
         </section>

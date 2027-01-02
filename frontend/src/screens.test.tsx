@@ -783,7 +783,7 @@ describe('support chat', () => {
     fireEvent.click(send)
     await screen.findByText('Thanks 🙏')
     expect((sent[1].body as FormData).get('text')).toBe('Thanks 🙏')
-    expect((screen.getByLabelText('Message') as HTMLTextAreaElement).value).toBe('')
+    await vi.waitFor(() => expect((screen.getByLabelText('Message') as HTMLTextAreaElement).value).toBe(''))
   })
 
   it('refuses a video', async () => {
@@ -941,7 +941,7 @@ describe('home page', () => {
     await vi.waitFor(() => expect(events).toEqual(['view']))
     expect(screen.getByLabelText('DineEasy video').getAttribute('preload')).toBe('none')
     expect(screen.getByText('First 45 days completely free')).toBeTruthy()
-    expect(screen.getAllByText('₹2199').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('₹949').length).toBeGreaterThan(0)
     fireEvent.click(screen.getByRole('link', { name: 'Chat on WhatsApp' }))
     expect(events).toEqual(['view', 'whatsapp'])
     expect(screen.getByRole('link', { name: 'Start free for 45 days' }).getAttribute('href')).toContain('https://wa.me/919304735742')
